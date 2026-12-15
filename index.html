@@ -414,7 +414,18 @@ async function useCap(n){
   const u=await useCap("user");
   try{ uid=u? await withTimeout(u.id()):null; }catch(e){ uid=null; }
   if(db && uid){ COLL="data/users/"+uid+"/icf/kayitlar"; loadList(); }
-  else { $("capWarn").style.display="block"; $("saved").innerHTML='<p class="empty">Kayıt sistemi kullanılamıyor.</p>'; }
+  else {
+    // claude.ai dışında (tarayıcıda tek başına): kayıtlar bu tarayıcının localStorage alanında tutulur
+    const LS_KEY="icf-kayitlar-yerel";
+    const lsGet=()=>{ try{ return JSON.parse(localStorage.getItem(LS_KEY)||"{}"); }catch(e){ return {}; } };
+    const lsSet=o=>localStorage.setItem(LS_KEY, JSON.stringify(o));
+    db={
+      doc:p=>({ set:async d=>{ const a=lsGet(); a[p]=d; lsSet(a); }, delete:async()=>{ const a=lsGet(); delete a[p]; lsSet(a); } }),
+      collection:p=>({ get:async()=>({ docs:Object.keys(lsGet()).filter(k=>k.startsWith(p+"/")).map(k=>({ data:()=>lsGet()[k] })) }) })
+    };
+    uid="yerel"; COLL="kayitlar"; loadList();
+    $("capWarn").style.display="none";
+  }
   renderSummary();
 })();
 
