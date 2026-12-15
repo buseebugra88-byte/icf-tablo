@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICF Tablo Asistanı</title>
+<meta name="claude:search" content="Fizyoterapi için ICF (Uluslararası İşlevsellik, Yetersizlik ve Sağlık Sınıflandırması) değerlendirme formu ve tablo hazırlama aracı. Hasta tanısına göre aday ICF kodları önerir, terapist seçim yapar, performans, kapasite ve yapısal niteleyicileri girer, WHO ICF Checklist bölümlerini doldurur ve kayıt kişisel veri alanına kaydedilir. Türkçe arayüz.">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1f2328;--muted:#6b7280;--line:#e4e2dc;--accent:#2f6f5e;--accent-2:#e8f1ee;--warn:#8a5a00;--warn-bg:#fff6e0;--danger:#a33a3a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 12px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td input[type=text]{padding:6px 8px}
+td select{padding:6px 8px;min-width:150px}
+.muted{color:var(--muted);font-size:13px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:var(--accent-2);color:var(--accent);margin-left:6px}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.status{font-size:14px;margin-top:10px;min-height:20px}
+.cat-title{font-weight:600;margin:14px 0 6px;font-size:14px}
+.cat-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.cat-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:13px;background:none;border-radius:0;text-align:left;color:var(--ink);width:100%}
+.cat-item:hover{background:var(--accent-2)}
+.cat-item code{font-size:12px;font-weight:600;color:var(--accent);min-width:44px;font-family:ui-monospace,Menlo,monospace}
+.cat-item span{flex:1;line-height:1.35}
+.cat-item i{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
+.saved{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.empty{color:var(--muted);font-size:14px;padding:8px 0}
+.scale{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--card)}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+details .grid{margin-top:12px}
+.probe{margin:14px 0 6px;font-weight:600;font-size:14px}
+.probe-q{font-size:13px;margin:4px 0 4px 14px;color:var(--ink)}
+@media (prefers-color-scheme:dark){
+ :root{--bg:#15171a;--card:#1d2024;--ink:#e8e8e6;--muted:#9aa1ab;--line:#2d3238;--accent:#6fb8a3;--accent-2:#1f3a33;--warn:#f0c674;--warn-bg:#3a2f14}
+ input[type=text],input[type=number],input[type=date],select,textarea,button{background:#15171a;color:var(--ink)}
+ button.primary{color:#0f1f1b}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ICF Tablo Asistanı</h1>
+  <p class="sub">Hasta bilgisine göre aday ICF maddeleri önerilir. Siz seçersiniz, niteleyicileri girersiniz ve kaydedersiniz. Kodlar ve niteleyici ölçekleri WHO ICF Checklist 2.1a (klinisyen formu) ve ICF Türkçe metnine dayanır.</p>
+
+  <div class="notice">Hasta adı ve adresi yazılmaz; kod ya da baş harf kullanın (ör. H-07). Kodlar kısa bir klinik listedir; resmi Türkçe ICF metninden doğrulayın.</div>
+  <div id="capWarn" class="notice" style="display:none">Kayıt sistemi şu an kullanılamıyor. Tabloyu hazırlayabilirsiniz ama kaydedemezsiniz.</div>
+
+  <div class="card">
+    <h2>1. Hasta bilgisi</h2>
+    <div class="grid">
+      <div><label for="pcode">Hasta kodu</label><input type="text" id="pcode" placeholder="ör. H-07"></div>
+      <div><label for="age">Yaş</label><input type="number" id="age" min="0" max="120"></div>
+      <div><label for="date">Değerlendirme tarihi</label><input type="date" id="date"></div>
+    </div>
+    <div style="margin-top:12px">
+      <label for="dx">Tanı / şikayet / hedef</label>
+      <textarea id="dx" placeholder="ör. Sol hemiparezi, 3 ay önce inme; yürüme güçlüğü, dengesizlik"></textarea>
+    </div>
+    <div class="row">
+      <button class="primary" id="suggest">Aday tabloyu öner</button>
+      <button id="clear">Tabloyu temizle</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Ek bilgiler (isteğe bağlı)</h2>
+    <div id="extras"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. ICF tablosu</h2>
+    <div id="rows"></div>
+    <div class="scale">
+      <b>Niteleyici 1:</b> b, s ve d için 0 (sorun yok) – 4 (tam), 8 (belirtilmemiş), 9 (uygulanamaz). d için performans, s için yapısal bozukluğun derecesi. e için 1–4 engel, +1 – +4 kolaylaştırıcı.<br>
+      <b>Niteleyici 2:</b> d için kapasite (yardımsız), s için yapıdaki değişimin türü.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. Katalogdan madde ekle</h2>
+    <div class="row" style="margin:0 0 12px"><select id="coreSel" style="max-width:380px"><option value="">Core set seçin</option></select><button id="coreAdd">Seçili seti tabloya ekle</button></div>
+    <label for="search">Ara (kod veya ad)</label>
+    <input type="text" id="search" placeholder="ör. yürüme, b730, ağrı">
+    <div id="catalog" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>5. Özet ve kayıt</h2>
+    <div id="summary" class="muted">Henüz seçili madde yok.</div>
+    <div class="row">
+      <button class="primary" id="save" disabled>Sisteme kaydet</button>
+      <button id="copy">Metin olarak kopyala</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>Kayıtlı tablolar</h2>
+    <div id="saved"><p class="empty">Yükleniyor…</p></div>
+  </div>
+</div>
+
+<script>
+const CAT={b:"Vücut işlevleri",s:"Vücut yapıları",d:"Aktivite ve katılım",e:"Çevresel faktörler"};
+
+const CATALOG=[
+["b130","Enerji ve dürtü fonksiyonları","b"],["b620","Üriner fonksiyonlar","b"],["b640","Cinsel fonksiyonlar","b"],["b134","Uyku fonksiyonları","b"],["b140","Dikkat fonksiyonları","b"],["b144","Bellek fonksiyonları","b"],
+["b152","Duygusal fonksiyonlar","b"],["b164","Üst düzey bilişsel fonksiyonlar","b"],["b167","Dil ile ilgili mental fonksiyonlar","b"],
+["b210","Görme fonksiyonları","b"],["b235","Vestibüler fonksiyonlar (denge dahil)","b"],["b280","Ağrı duyusu","b"],
+["b440","Solunum fonksiyonları","b"],["b455","Egzersiz toleransı fonksiyonları","b"],
+["b710","Eklem hareketliliği fonksiyonları","b"],["b715","Tek bir eklemin stabilite fonksiyonları","b"],["b720","Kemik hareketliliği fonksiyonları","b"],
+["b730","Kas gücü fonksiyonları","b"],["b735","Kas tonusu fonksiyonları","b"],["b740","Kas dayanıklılığı fonksiyonları","b"],
+["b750","Motor kontrol fonksiyonları","b"],["b755","Gönüllü olmayan motor tepki fonksiyonları","b"],["b760","Kontrol edilen motor hareket fonksiyonları","b"],
+["b765","Hareketle ilgili istemsiz fonksiyonlar","b"],["b770","Yürüyüşle ilişkili fonksiyonlar","b"],["b780","Kas ve hareketle ilgili yapıların duyusal fonksiyonları","b"],
+["s110","Beyin yapısı","s"],["s120","Omurilik ve periferik sinirler","s"],["s710","Baş ve boyun bölgesi yapıları","s"],
+["s720","Omuz bölgesi yapıları","s"],["s730","Üst ekstremite yapıları","s"],["s740","Pelvis yapıları","s"],
+["s750","Alt ekstremite yapıları","s"],["s760","Gövde yapıları","s"],
+["d110","İzleme","d"],["d115","Dinleme","d"],["d140","Okumayı öğrenme","d"],["d150","Hesap yapmayı öğrenme","d"],["d175","Problem çözme","d"],
+["d210","Tek bir görevi üstlenme","d"],["d220","Çoklu görevleri üstlenme","d"],["d230","Günlük rutini sürdürme","d"],["d240","Stres ve psikolojik taleplerle başa çıkma","d"],
+["d310","Sözlü mesajları alma","d"],["d330","Konuşma","d"],["d350","Sohbet","d"],
+["d410","Temel vücut pozisyonunu değiştirme","d"],["d415","Vücut pozisyonunu sürdürme","d"],
+["d420","Transfer","d"],["d430","Nesne kaldırma ve taşıma","d"],["d440","İnce el kullanımı","d"],["d445","El ve kol kullanımı","d"],
+["d450","Yürüme","d"],["d455","Hareket etme","d"],["d460","Çeşitli yerlerde hareket etme","d"],["d465","Ekipman kullanarak hareket etme","d"],
+["d470","Ulaşım aracı kullanma","d"],["d475","Araç veya bisiklet sürme","d"],
+["d510","Kendini yıkama","d"],["d520","Vücut bölümlerinin bakımı","d"],["d530","Tuvalet ihtiyacını giderme","d"],
+["d540","Giyinme","d"],["d550","Yeme","d"],["d560","İçme","d"],["d570","Sağlığına dikkat etme","d"],
+["d620","Mal ve hizmet edinme","d"],["d630","Yemek hazırlama","d"],["d640","Ev işleri","d"],["d650","Ev eşyalarına bakma","d"],["d660","Başkalarına yardım etme","d"],
+["d710","Temel kişilerarası etkileşimler","d"],["d720","Karmaşık kişilerarası etkileşimler","d"],["d750","Gayri resmi sosyal ilişkiler","d"],["d760","Aile ilişkileri","d"],
+["d810","Gayri resmi eğitim","d"],["d820","Okul eğitimi","d"],["d770","Yakın ilişkiler","d"],["d850","Ücretli istihdam","d"],["d860","Temel ekonomik işlemler","d"],["d870","Ekonomik özyeterlilik","d"],
+["d910","Toplumsal yaşam","d"],["d920","Boş zaman ve eğlence","d"],
+["e115","Kişisel günlük yaşam için ürün ve teknoloji","e"],["e120","Bireysel yaşam ve dolaşım için ürün ve teknoloji","e"],["e125","İletişim ürünleri","e"],["e150","Kamuya açık binaların tasarımı","e"],
+["e225","İklim","e"],["e240","Işık","e"],["e250","Ses","e"],
+["e310","Yakın aile","e"],["e320","Arkadaşlar","e"],["e325","Tanıdıklar, meslektaşlar, komşular","e"],["e330","Otorite konumundaki kişiler","e"],
+["e340","Kişisel bakım verenler ve kişisel asistanlar","e"],["e355","Sağlık profesyonelleri","e"],["e360","Sağlıkla ilgili diğer profesyoneller","e"],
+["e410","Yakın aile üyelerinin tutumları","e"],["e420","Arkadaşların tutumları","e"],["e450","Sağlık profesyonellerinin tutumları","e"],["e460","Toplumsal tutumlar","e"],
+["e525","Konut hizmetleri, sistemleri ve politikaları","e"],["e540","Ulaşım hizmetleri, sistemleri ve politikaları","e"],["e575","Genel sosyal destek hizmetleri","e"],
+["e580","Sağlık hizmetleri, sistemleri ve politikaları","e"],["e585","Eğitim hizmetleri, sistemleri ve politikaları","e"],["e590","İş ve istihdam hizmetleri, sistemleri ve politikaları","e"]
+];
+CATALOG.push(...[["b110", "Bilinç işlevleri", "b"], ["b114", "Yönelim işlevleri", "b"], ["b117", "Entelektüel işlevler", "b"], ["b122", "Genel psikososyal işlevler", "b"], ["b125", "Dispozisyon ve kişi içi işlevler", "b"], ["b126", "Mizaç ve kişilik işlevleri", "b"], ["b147", "Psikomotor işlevler", "b"], ["b156", "Algısal işlevler", "b"], ["b160", "Düşünce işlevleri", "b"], ["b172", "Hesaplama işlevleri", "b"], ["b176", "Karmaşık hareketleri sıralamanın zihinsel işlevleri", "b"], ["b180", "Kendilik ve zaman yaşantısı işlevleri", "b"], ["b215", "Göze bitişik yapıların işlevleri", "b"], ["b229", "Görme ve ilişkili işlevler, diğer belirtilmiş ve belirtilmemiş", "b"], ["b230", "İşitme işlevleri", "b"], ["b240", "İşitme ve vestibüler işlevlerle ilişkili belirtiler", "b"], ["b249", "İşitme ve vestibüler işlevler, diğer belirtilmiş ve belirtilmemiş", "b"], ["b250", "Tat alma işlevi", "b"], ["b255", "Koku alma işlevi", "b"], ["b260", "Proprioseptif işlev", "b"], ["b265", "Dokunma işlevi", "b"], ["b270", "Isı ve diğer uyanlarla ilişkili işlevler", "b"], ["b279", "Ek duyusal işlevler, diğer belirtilmiş ve belirtilmemiş", "b"], ["b310", "Ses işlevleri", "b"], ["b320", "Artikülasyon işlevleri", "b"], ["b330", "Konuşmanın akışı ve ritim işlevleri", "b"], ["b340", "Alternatif vokalizasyon işlevleri", "b"], ["b410", "Kalp işlevleri", "b"], ["b415", "Kan damarlarının işlevleri", "b"], ["b420", "Kan basıncı işlevleri", "b"], ["b429", "Kardiovasküler sistem işlevleri, diğer belirtilmiş ve belirtilmemiş", "b"], ["b430", "Hematolojik sistem işlevleri", "b"], ["b435", "İmmünolojik sistem işlevleri", "b"], ["b445", "Solunum kasları işlevleri", "b"], ["b450", "Ek solunum işlevleri", "b"], ["b510", "Yeme işlevleri", "b"], ["b515", "Sindirim işlevleri", "b"], ["b520", "Emilim işlevleri", "b"], ["b525", "Defekasyon işlevleri", "b"], ["b530", "Kiloyu koruma işlevleri", "b"], ["b535", "Sindirim sistemiyle ilişkili belirtiler", "b"], ["b540", "Genel metabolik işlevler", "b"], ["b545", "Su, mineral ve elektrolit dengesi işlevleri", "b"], ["b550", "Isı regülasyonu işlevleri", "b"], ["b555", "Endokrin bezleri işlevleri", "b"], ["b610", "Üriner ekskrasyon işlevleri", "b"], ["b630", "Üriner işlevlerle ilişkili belirtiler", "b"], ["b660", "Doğum işlevleri", "b"], ["b670", "Genital ve üreme işlevleriyle ilişkili belirtiler", "b"], ["b810", "Derinin koruyucu işlevleri", "b"], ["b820", "Derinin onarım işlevleri", "b"], ["b830", "Derinin diğer işlevleri", "b"], ["b840", "Deriyle ilişkili belirtiler", "b"], ["d120", "Amaçlı diğer duyular", "d"], ["d130", "Kopyalama", "d"], ["d132", "Bilgi edinme", "d"], ["d135", "Tekrarlama", "d"], ["d137", "Kavram edinme", "d"], ["d145", "Yazmayı öğrenme", "d"], ["d155", "Beceri kazanma", "d"], ["d160", "Dikkati toplama", "d"], ["d161", "Dikkatin yönlendirilmesi", "d"], ["d163", "Düşünme", "d"], ["d166", "Okuma", "d"], ["d170", "Yazma", "d"], ["d177", "Karar verme", "d"], ["d250", "Kendi davranışını yönetme", "d"], ["d315", "Sözel olmayan mesajlar yoluyla iletişim kurma-mesajı alma", "d"], ["d331", "Ön konuşma", "d"], ["d335", "Sözel olmayan mesaj üretme", "d"], ["d345", "Mesaj yazma", "d"], ["d360", "İletişim araç ve tekniklerini kullanma", "d"], ["d435", "Nesneleri alt ekstremitelerle hareket ettirme", "d"], ["d480", "Taşıt aracı olarak hayvanlara binmek", "d"], ["d571", "Kendi güvenliğine bakma", "d"], ["d610", "Barınacak yer edinme", "d"], ["d730", "Yabancılarla ilişki kurma", "d"], ["d740", "Resmi ilişkiler", "d"], ["d825", "Meslek eğitimi", "d"], ["d830", "Yüksek eğitim", "d"], ["d840", "Çıraklık (işe hazırlama)", "d"], ["d845", "İş bulma, sürdürme ve son verme", "d"], ["d855", "Parasız çalışma", "d"], ["d859", "İş ve çalışma, diğer belirtilmiş ve belirtilmemiş", "d"], ["d865", "Karmaşık ekonomik işlemler", "d"], ["d880", "Oyuna katılım", "d"], ["d930", "Din ve maneviyat", "d"], ["d940", "İnsan hakları", "d"], ["d950", "Politik yaşam ve vatandaşlık", "d"], ["e110", "Kişisel tüketim için ürünler veya maddeler", "e"], ["e130", "Eğitim için ürünler ve teknoloji", "e"], ["e135", "Çalışma için ürünler ve teknoloji", "e"], ["e140", "Kültür, eğlence ve spor için ürünler ve teknoloji", "e"], ["e155", "Özel kullanıma ait binaların tasarımı, yapı ve inşaat ürünleri ve teknolojisi", "e"], ["e160", "Alan geliştirme için ürünler ve teknoloji", "e"], ["e165", "Değerler", "e"], ["e210", "Fiziki coğrafya", "e"], ["e245", "Zamanla ilişkili değişiklikler", "e"], ["e315", "Geniş aile", "e"], ["e415", "Geniş aile fertlerinin bireysel tutumları", "e"], ["e425", "Tanıdıklar, akranlar, iş arkadaşları, komşular ve topluluk üyelerinin bireysel tutumları", "e"], ["e430", "Yetkili konumundaki insanların bireysel tutumları", "e"], ["e440", "Kişisel bakım verenler ve kişisel yardımcıların bireysel tutumları", "e"], ["e455", "Diğer profesyonellerin bireysel tutumları", "e"], ["e465", "Toplum normları, uygulamaları ve ideolojiler", "e"], ["e510", "Tüketim mallarının üretimi için hizmetler, sistemler ve politikalar", "e"], ["e515", "Mimari ve yapısal hizmetler, sistemler ve politikalar", "e"], ["e530", "Kamu hizmetleri, sistemleri ve politikaları", "e"], ["e535", "İletişim hizmetleri, sistemleri ve politikaları", "e"], ["e550", "Yasal hizmetler, sistemler ve politikalar", "e"], ["e555", "Dernekler ve örgütsel hizmetler, sistemler ve politikalar", "e"], ["e560", "Medya hizmetleri, sistemleri ve politikaları", "e"], ["e565", "Ekonomik hizmetler, sistemler ve politikalar", "e"], ["e570", "Sosyal güvenlik hizmetleri, sistemleri ve politikaları", "e"], ["s130", "Meninks yapısı", "s"], ["s220", "Göz küresinin yapısı", "s"], ["s230", "Göz etrafındaki yapılar", "s"], ["s320", "Ağız yapısı", "s"], ["s410", "Kardiovasküler sistem yapısı", "s"], ["s420", "İmmün sistem yapısı", "s"], ["s430", "Solunum sistemi yapısı", "s"], ["s530", "Midenin yapısı", "s"], ["s610", "Üriner sistem yapısı", "s"], ["s770", "Hareketle ilişkili ek müsküloskeletal yapılar", "s"], ["s810", "Deri bölgesinin yapısı", "s"], ["s830", "Tırnakların yapısı", "s"]]);
+const NAME=Object.fromEntries(CATALOG.map(([c,n])=>[c,n]));
+const CATOF=Object.fromEntries(CATALOG.map(([c,,k])=>[c,k]));
+
+const RULES=[
+[/inme|felç|hemipleji|parapleji|travma|kafa|sce/,["b730","b735","b750","b760","b780","d410","d450","d510","d540"]],
+[/ağrı|bel|sırt|boyun|disk|omurga|lomber|servikal/,["b280","b710","b730","d410","d415","d430","s760"]],
+[/diz|kalça|protez|artroplasti|ameliyat|ortopedik|menisk|ön çapraz/,["b710","b715","b730","d450","d455","d460","d465"]],
+[/omuz|dirsek|bilek|\bel\b|\bkol\b/,["b710","b730","d440","d445","d430","s730"]],
+[/parkinson|denge|düşme|yaşlı/,["b760","b765","b770","b715","d450","d470","e115"]],
+[/kalp|kardiyak|solunum|kopd|akciğer|pulmoner|covid/,["b440","b455","b130","d450","d455"]],
+[/bilişsel|demans|hafıza|kognitif/,["b140","b144","b164","d140","d550"]],
+[/skleroz|nöropati|nöro|serebral|çocuk/,["b730","b750","b760","b770","d450","d455"]]
+];
+
+const QOPTS=[["","Seçin"],["0","0 – Sorun yok (%0–4)"],["1","1 – Hafif (%5–24)"],["2","2 – Orta (%25–49)"],["3","3 – Ciddi (%50–95)"],["4","4 – Tam (%96–100)"],["8","8 – Belirtilmemiş"],["9","9 – Uygulanamaz"]];
+const S2OPTS=[["","Seçin"],["0","0 – Yapıda değişiklik yok"],["1","1 – Tümden yok"],["2","2 – Kısmen yok"],["3","3 – Ek bölüm"],["4","4 – Tipik olmayan boyutlar"],["5","5 – Süreksizlik"],["6","6 – Konumda sapma"],["7","7 – Niteliksel değişiklik (sıvı birikimi dahil)"],["8","8 – Belirtilmemiş"],["9","9 – Uygulanamaz"]];
+const EOPTS=[["","Seçin"],["0","0 – Engel yok"],["1","1 – Hafif engel"],["2","2 – Orta engel"],["3","3 – Ciddi engel"],["4","4 – Tam engel"],["+1","+1 – Hafif kolaylaştırıcı"],["+2","+2 – Orta kolaylaştırıcı"],["+3","+3 – Önemli kolaylaştırıcı"],["+4","+4 – Tam kolaylaştırıcı"],["8","8 – Belirtilmemiş"],["9","9 – Uygulanamaz"]];
+
+// Ek bilgi alanları (WHO ICF Checklist 2.1a, bölüm A, H, Ek 1, Bölüm 4)
+const EXTRA_GROUPS=[
+ {title:"A. Demografik bilgi", fields:[
+  {id:"cinsiyet",label:"Cinsiyet",type:"select",opts:["","Kadın","Erkek"]},
+  {id:"egitim",label:"Eğitim süresi (yıl)",type:"number"},
+  {id:"medeni",label:"Medeni durum",type:"select",opts:["","Hiç evlenmedi","Evli","Ayrı yaşıyor","Boşanmış","Dul","Birlikte yaşıyor"]},
+  {id:"meslek",label:"Mevcut meslek durumu",type:"select",opts:["","Ücretli iş","Serbest meslek","Ücretsiz iş (gönüllü/hayır)","Öğrenci","Ev hanımı / ev işleri","Emekli","İşsiz (sağlık nedeniyle)","İşsiz (diğer nedenle)","Diğer"]},
+  {id:"hikaye",label:"Hasta hikayesi (öykü, başlangıç, seyir, önceki tedaviler)",type:"area"},{id:"tani1",label:"Tanı 1",type:"text"},{id:"icd1",label:"ICD kodu 1",type:"text"},
+  {id:"tani2",label:"Tanı 2",type:"text"},{id:"icd2",label:"ICD kodu 2",type:"text"},
+  {id:"tani3",label:"Tanı 3",type:"text"},{id:"icd3",label:"ICD kodu 3",type:"text"}
+ ]},
+ {title:"H. Kayıt bilgileri", fields:[
+  {id:"vaka",label:"Vaka no",type:"text"},
+  {id:"katilimci",label:"Katılımcı no",type:"text"},
+  {id:"degerlendirme",label:"Değerlendirme",type:"select",opts:["","1.","2."]},
+  {id:"kaynak",label:"Bilgi kaynakları",type:"checks",opts:["Yazılı kayıtlar","Birincil görüşülen kişi","Diğer bilgi verenler","Doğrudan gözlem"]}
+ ]},
+ {title:"Ek 1. Kısa sağlık bilgisi", fields:[
+  {id:"boy",label:"Boy (cm)",type:"number"},
+  {id:"kilo",label:"Kilo (kg)",type:"number"},
+  {id:"eldom",label:"Baskın el (sağlık sorunundan önce)",type:"select",opts:["","Sol","Sağ","İki el eşit"]},
+  {id:"fizik",label:"Son bir aydaki fiziksel sağlık",type:"select",opts:["","Çok iyi","İyi","Orta","Kötü","Çok kötü"]},
+  {id:"ruh",label:"Son bir aydaki zihinsel ve duygusal sağlık",type:"select",opts:["","Çok iyi","İyi","Orta","Kötü","Çok kötü"]},
+  {id:"hastalik",label:"Şu an bir hastalık ya da bozukluk var mı?",type:"select",opts:["","Hayır","Evet"]},
+  {id:"hastalik_acik",label:"Varsa belirtin",type:"text"},
+  {id:"travma",label:"Sağlık üzerinde etkisi olan önemli bir yaralanma oldu mu?",type:"select",opts:["","Hayır","Evet"]},
+  {id:"travma_acik",label:"Varsa belirtin",type:"text"},
+  {id:"hastane",label:"Son bir yılda hastaneye yatış?",type:"select",opts:["","Hayır","Evet"]},
+  {id:"hastane_acik",label:"Varsa neden ve kaç gün",type:"text"},
+  {id:"ilac",label:"İlaç kullanıyor mu (reçeteli ya da reçetesiz)?",type:"select",opts:["","Hayır","Evet"]},
+  {id:"ilac_acik",label:"Başlıca ilaçlar",type:"text"},
+  {id:"sigara",label:"Sigara içiyor mu?",type:"select",opts:["","Hayır","Evet"]},
+  {id:"alkol",label:"Alkol veya madde kullanıyor mu?",type:"select",opts:["","Hayır","Evet"]},
+  {id:"alkol_acik",label:"Günlük ortalama miktar",type:"text"},
+  {id:"yardimci",label:"Gözlük, işitme cihazı, tekerlekli sandalye vb. yardımcı cihaz?",type:"select",opts:["","Hayır","Evet"]},
+  {id:"yardimci_acik",label:"Varsa belirtin",type:"text"},
+  {id:"bakim",label:"Günlük yaşam, alışveriş vb. için yardım alıyor mu?",type:"select",opts:["","Hayır","Evet"]},
+  {id:"bakim_acik",label:"Varsa kim ve ne tür yardım",type:"text"},
+  {id:"tedavi",label:"Sağlığı için tedavi alıyor mu?",type:"select",opts:["","Hayır","Evet"]},
+  {id:"tedavi_acik",label:"Varsa belirtin",type:"text"},
+  {id:"kisitlanma",label:"Son bir ayda sağlık durumu nedeniyle normal etkinliklerini azalttı mı?",type:"select",opts:["","Hayır","Evet"]},
+  {id:"kisitlanma_gun",label:"Varsa kaç gün",type:"number"},
+  {id:"yapamama",label:"Son bir ayda sağlık durumu nedeniyle hiç yapamadığı etkinlik oldu mu?",type:"select",opts:["","Hayır","Evet"]},
+  {id:"yapamama_gun",label:"Varsa kaç gün",type:"number"},
+  {id:"ek_saglik",label:"Geçmiş ve şimdiki sağlık ile ilgili ek önemli bilgiler",type:"area"}
+ ]},
+ {title:"Bölüm 4. Diğer bağlamsal bilgiler", fields:[
+  {id:"eskiz",label:"4.1 Bireyin kısa tanımı ve diğer ilgili bilgiler",type:"area"},
+  {id:"kisisel",label:"4.2 Işlevselliği etkileyen kişisel etmenler (yaşam tarzı, alışkanlıklar, eğitim, yaşam olayları, varlıklar vb.)",type:"area"}
+ ]}
+];
+
+// Ek 2: performans ve kapasite sorguları (kılavuz)
+const PROBES=[
+ {t:"I. Mobilite", cap:"Yardım almadan 1 km veya daha uzun mesafeleri yürümekte bugünkü sağlık durumunuzla ne kadar güçlük yaşıyorsunuz?", cap2:"Sağlık sorununuz olmayan, sizin gibi biri ile karşılaştırınca bu nasıl? (ya da sağlık sorununuz başlamadan önceki durumunuzla)", perf:"Bulunduğunuz ortamda, 1 km gibi uzun mesafeleri yürümekte gerçekte ne kadar sorun yaşıyorsunuz?", perf2:"Bu sorun, içinde bulunduğunuz ortam nedeniyle daha mı kötü ya da daha iyi?", perf3:"Yardımsız yürüme kapasiteniz, mevcut ortamda gerçekte yaptıklarınızdan fazla mı az mı?"},
+ {t:"II. Öz bakım", cap:"Yardım almadan kendinizi yıkamakta bugünkü sağlık durumunuzla ne kadar güçlük yaşıyorsunuz?", cap2:"Sağlık sorununuz olmayan, sizin gibi biri ile karşılaştırınca bu nasıl?", perf:"Kendi evinizde kendinizi yıkarken gerçekte ne kadar sorun yaşıyorsunuz?", perf2:"Bu sorun evinizin düzeni ya da kullandığınız özel araçlar nedeniyle daha mı kötü ya da daha iyi?", perf3:"Yardımsız kendinizi yıkama kapasiteniz, mevcut ortamda gerçekte yaptıklarınızdan fazla mı az mı?"},
+ {t:"III. Ev yaşamı", cap:"Yardım almadan yaşadığınız yerin zeminini temizlemekte bugünkü sağlık durumunuzla ne kadar güçlük yaşıyorsunuz?", cap2:"Sağlık sorununuz olmayan, sizin gibi biri ile karşılaştırınca bu nasıl?", perf:"Kendi evinizde zemini temizlerken gerçekte ne kadar sorun yaşıyorsunuz?", perf2:"Bu sorun evinizin düzeni ya da kullandığınız özel araçlar nedeniyle daha mı kötü ya da daha iyi?", perf3:"Yardımsız zemin temizleme kapasiteniz, mevcut ortamda gerçekte yaptıklarınızdan fazla mı az mı?"},
+ {t:"IV. Kişilerarası etkileşim", cap:"Yardım almadan yeni arkadaşlar edinmekte bugünkü sağlık durumunuzla ne kadar güçlük yaşıyorsunuz?", cap2:"Sağlık sorununuz olmayan, sizin gibi biri ile karşılaştırınca bu nasıl?", perf:"Şu anki durumunuzda arkadaş edinmekte gerçekte ne kadar sorun yaşıyorsunuz?", perf2:"Bu sorun, çevrenizdeki kişiler ya da ortamlar nedeniyle daha mı kötü ya da daha iyi?", perf3:"Yardımsız arkadaş edinme kapasiteniz, mevcut ortamda gerçekte yaptıklarınızdan fazla mı az mı?"},
+ {t:"V. Büyük yaşam alanları (iş)", cap:"Yardım almadan işinizin gerektirdiği tüm görevleri yapmakta bugünkü sağlık durumunuzla ne kadar güçlük yaşıyorsunuz?", cap2:"Sağlık sorununuz olmayan, sizin gibi biri ile karşılaştırınca bu nasıl?", perf:"Şu anki çalışma ortamınızda işinizin gerektirdiği tüm görevleri yapmakta gerçekte ne kadar sorun yaşıyorsunuz?", perf2:"Bu sorun, iş ortamının düzeni ya da kullandığınız özel araçlar nedeniyle daha mı kötü ya da daha iyi?", perf3:"Yardımsız iş yapma kapasiteniz, mevcut ortamda gerçekte yaptıklarınızdan fazla mı az mı?"},
+ {t:"VI. Toplum, sosyal ve sivil yaşam", cap:"Yardım almadan toplantılara, festivallere veya yerel etkinliklere katılmakta bugünkü sağlık durumunuzla ne kadar güçlük yaşıyorsunuz?", cap2:"Sağlık sorununuz olmayan, sizin gibi biri ile karşılaştırınca bu nasıl?", perf:"Yaşadığınız yerde toplantılara ya da yerel etkinliklere katılmakta gerçekte ne kadar sorun yaşıyorsunuz?", perf2:"Bu sorun, çevrenin düzeni ya da kullandığınız özel araçlar nedeniyle daha mı kötü ya da daha iyi?", perf3:"Yardımsız etkinliklere katılma kapasiteniz, mevcut ortamda gerçekte yaptıklarınızdan fazla mı az mı?"}
+];
+
+let rows=[];
+let db=null, uid=null, COLL=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const setStatus=t=>$("status").textContent=t;
+const opts=(list,val)=>list.map(([v,l])=>`<option value="${esc(v)}"${v===String(val??"")?" selected":""}>${esc(l)}</option>`).join("");
+
+function list1(cat){ return cat==="e"?EOPTS:QOPTS; }
+function cell2(r,i){
+  if(r.cat==="s") return `<select data-i="${i}" data-f="q2">${opts(S2OPTS,r.q2)}</select>`;
+  if(r.cat==="d") return `<select data-i="${i}" data-f="q2">${opts(QOPTS,r.q2)}</select>`;
+  return '<span class="muted">—</span>';
+}
+
+// Ek alanlar
+function fieldHTML(f){
+  const id="x_"+f.id;
+  if(f.type==="checks") return `<div style="grid-column:1/-1"><label>${esc(f.label)}</label>${f.opts.map(o=>`<label style="display:inline-flex;gap:6px;margin:0 14px 6px 0;color:var(--ink)"><input type="checkbox" data-ext="${esc(f.id)}" data-val="${esc(o)}"> ${esc(o)}</label>`).join("")}</div>`;
+  if(f.type==="select") return `<div><label for="${id}">${esc(f.label)}</label><select id="${id}" data-ext="${esc(f.id)}">${f.opts.map(o=>`<option value="${esc(o)}">${o===""?"Seçin":esc(o)}</option>`).join("")}</select></div>`;
+  if(f.type==="area") return `<div style="grid-column:1/-1"><label for="${id}">${esc(f.label)}</label><textarea id="${id}" data-ext="${esc(f.id)}"></textarea></div>`;
+  return `<div><label for="${id}">${esc(f.label)}</label><input type="${f.type}" id="${id}" data-ext="${esc(f.id)}"></div>`;
+}
+
+function renderExtras(){
+  const groups=EXTRA_GROUPS.map(g=>`<details><summary>${esc(g.title)}</summary><div class="grid">${g.fields.map(fieldHTML).join("")}</div></details>`).join("");
+  const probes=`<details><summary>Ek 2. Performans ve kapasite sorguları (görüşme kılavuzu)</summary>
+    <p class="muted" style="margin-top:10px">Kapasite: sorunun kişinin kendi özelliklerinden kaynaklandığını, yardım olmadan ne yapabildiğini sorar. Performans: kişinin gerçek ortamında ne yaptığını ve ortamın sorunu nasıl etkilediğini sorar. Sorular açık uçlu sorulabilir.</p>
+    ${PROBES.map((p,i)=>`<div class="probe">${esc(p.t)}</div>
+      <div class="probe-q"><b>Kapasite:</b> ${esc(p.cap)}<br>${esc(p.cap2)}</div>
+      <div class="probe-q"><b>Performans:</b> ${esc(p.perf)}<br>${esc(p.perf2)}<br>${esc(p.perf3)}</div>
+      <div style="margin-top:6px"><label for="p2_${i}">Notlar</label><textarea id="p2_${i}" data-ext="p2_${i}"></textarea></div>`).join("")}
+  </details>`;
+  $("extras").innerHTML=groups+probes;
+}
+
+function collectExt(){
+  const o={};
+  document.querySelectorAll("[data-ext]").forEach(el=>{
+    const k=el.dataset.ext;
+    if(el.type==="checkbox"){ o[k]=o[k]||[]; if(el.checked) o[k].push(el.dataset.val); }
+    else o[k]=el.value;
+  });
+  return o;
+}
+function applyExt(o){
+  o=o||{};
+  document.querySelectorAll("[data-ext]").forEach(el=>{
+    const k=el.dataset.ext, v=o[k];
+    if(el.type==="checkbox") el.checked=Array.isArray(v)&&v.includes(el.dataset.val);
+    else el.value=v??"";
+  });
+}
+
+function suggest(){
+  const txt=$("dx").value.toLocaleLowerCase("tr-TR");
+  const codes=new Set();
+  RULES.forEach(([re,list])=>{ if(re.test(txt)) list.forEach(c=>codes.add(c)); });
+  if(!codes.size) ["d450","d455","b730"].forEach(c=>codes.add(c));
+  const keep=rows.filter(r=>r.manual);
+  rows=[...codes].map(c=>({code:c,name:NAME[c],cat:CATOF[c],q:"",q2:"",note:"",on:true}));
+  keep.forEach(k=>{ if(!rows.find(r=>r.code===k.code)) rows.push(k); });
+  render();
+  setStatus(`${codes.size} aday madde önerildi. Seçimlerinizi ve niteleyicileri gözden geçirin.`);
+}
+
+function render(){
+  const tb=$("rows");
+  if(!rows.length){
+    tb.innerHTML='<p class="muted">Henüz satır yok. Tanıyı yazıp "Aday tabloyu öner" deyin ya da katalogdan ekleyin.</p>';
+  } else {
+    tb.innerHTML=`<table><thead><tr><th></th><th>Kod</th><th>Madde</th><th>Niteleyici 1</th><th>Niteleyici 2</th><th>Not</th></tr></thead><tbody>${
+      rows.map((r,i)=>`<tr>
+        <td><input type="checkbox" data-i="${i}" data-f="on"${r.on?" checked":""}></td>
+        <td><b>${esc(r.code)}</b></td>
+        <td>${esc(r.name)}<span class="tag">${esc(CAT[r.cat])}</span></td>
+        <td><select data-i="${i}" data-f="q">${opts(list1(r.cat),r.q)}</select></td>
+        <td>${cell2(r,i)}</td>
+        <td><input type="text" data-i="${i}" data-f="note" value="${esc(r.note)}" placeholder="Not"></td>
+      </tr>`).join("")
+    }</tbody></table>`;
+  }
+  renderSummary();
+}
+
+function renderSummary(){
+  const on=rows.filter(r=>r.on);
+  $("save").disabled=!on.length || !db || !uid;
+  if(!on.length){ $("summary").textContent="Henüz seçili madde yok."; return; }
+  const counts={};
+  on.forEach(r=>counts[r.cat]=(counts[r.cat]||0)+1);
+  $("summary").innerHTML=`<p style="margin:0 0 6px">Seçili toplam: <b>${on.length}</b> madde</p>`+
+    Object.keys(CAT).filter(k=>counts[k]).map(k=>`<span class="tag" style="margin:0 6px 6px 0">${esc(CAT[k])}: ${counts[k]}</span>`).join("");
+}
+
+function renderCatalog(){
+  const q=$("search").value.toLocaleLowerCase("tr-TR").trim();
+  const list=CATALOG.filter(([c,n])=>!q||c.includes(q)||n.toLocaleLowerCase("tr-TR").includes(q)).slice(0,120);
+  const groups={b:[],s:[],d:[],e:[]};
+  list.forEach(x=>groups[x[2]].push(x));
+  $("catalog").innerHTML=Object.keys(groups).filter(k=>groups[k].length).map(k=>
+    `<div class="cat-title">${esc(CAT[k])}</div><div class="cat-list">${
+      groups[k].map(([c,n])=>`<button class="cat-item" data-add="${esc(c)}" title="${esc(n)}"><code>${esc(c)}</code><span>${esc(n)}</span><i>Ekle +</i></button>`).join("")
+    }</div>`).join("") || '<p class="muted">Eşleşen madde yok.</p>';
+}
+
+function addCode(c){
+  const existing=rows.find(r=>r.code===c);
+  if(existing){ existing.on=true; }
+  else rows.push({code:c,name:NAME[c],cat:CATOF[c],q:"",q2:"",note:"",on:true,manual:true});
+  render();
+}
+
+function copyText(){
+  const on=rows.filter(r=>r.on);
+  if(!on.length){ setStatus("Kopyalanacak madde yok."); return; }
+  const head=`Hasta: ${$("pcode").value||"-"} | Yaş: ${$("age").value||"-"} | Tarih: ${$("date").value||"-"}`;
+  const body=on.map(r=>[r.code,r.name,r.q||"-",r.q2||"-",r.note||""].join("\t")).join("\n");
+  const text=`${head}\nKod\tMadde\tNiteleyici 1\tNiteleyici 2\tNot\n${body}`;
+  navigator.clipboard.writeText(text).then(()=>setStatus("Metin panoya kopyalandı."))
+    .catch(()=>setStatus("Kopyalama reddedildi. Metni seçip elle kopyalayın."));
+}
+
+async function withTimeout(p,ms=10000){
+  return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("zaman aşımı")),ms))]);
+}
+
+async function save(){
+  if(!db||!uid){ setStatus("Kayıt sistemi kullanılamıyor."); return; }
+  const items=rows.filter(r=>r.on).map(({code,name,cat,q,q2,note})=>({code,name,cat,q,q2,note}));
+  if(!items.length){ setStatus("Önce en az bir madde seçin."); return; }
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const rec={id,hasta:$("pcode").value.trim(),yas:$("age").value,tarih:$("date").value,tanim:$("dx").value,items,ek:collectExt(),kaydedildi:new Date().toISOString()};
+  try{
+    await withTimeout(db.doc(COLL+"/"+id).set(rec));
+    setStatus("Kaydedildi.");
+    loadList();
+  }catch(e){ setStatus("Kaydedilemedi: "+e.message); }
+}
+
+async function loadList(){
+  if(!db||!uid){ $("saved").innerHTML='<p class="empty">Kayıt sistemi kullanılamıyor.</p>'; return; }
+  try{
+    const snap=await withTimeout(db.collection(COLL).get());
+    const recs=(snap.docs||[]).map(d=>d.data()).sort((a,b)=>String(b.kaydedildi).localeCompare(String(a.kaydedildi)));
+    window._recs=recs;
+    if(!recs.length){ $("saved").innerHTML='<p class="empty">Henüz kayıt yok.</p>'; return; }
+    $("saved").innerHTML=recs.map((r,i)=>`<div class="saved">
+      <div><b>${esc(r.hasta||"(kodsuz)")}</b> · ${esc(r.tarih||"")} · ${r.items.length} madde<br><span class="muted">${esc(r.tanim||"")}</span></div>
+      <div class="row" style="margin:0">
+        <button data-load="${i}">Yükle</button>
+        <button data-copy="${i}">Metin kopyala</button>
+        <button class="danger" data-del="${esc(r.id)}">Sil</button>
+      </div></div>`).join("");
+  }catch(e){ $("saved").innerHTML=`<p class="empty">Kayıtlar yüklenemedi: ${esc(e.message)}</p>`; }
+}
+
+function loadRecord(r){
+  $("pcode").value=r.hasta||""; $("age").value=r.yas||""; $("date").value=r.tarih||""; $("dx").value=r.tanim||"";
+  applyExt(r.ek);
+  rows=r.items.map(it=>({code:it.code,name:it.name,cat:it.cat,q:it.q||"",q2:it.q2||"",note:it.note||"",on:true,manual:true}));
+  render(); setStatus("Kayıt yüklendi. Düzenleyip yeniden kaydedebilirsiniz (yeni kayıt olarak).");
+}
+
+async function delRecord(id){
+  if(!confirm("Bu kayıt kalıcı olarak silinsin mi?")) return;
+  try{ await withTimeout(db.doc(COLL+"/"+id).delete()); setStatus("Kayıt silindi."); loadList(); }
+  catch(e){ setStatus("Silinemedi: "+e.message); }
+}
+
+async function useCap(n){
+  try{ return (typeof claude!=="undefined") ? await claude.use(n) : null; }catch(e){ return null; }
+}
+
+(async()=>{
+  $("date").value=new Date().toISOString().slice(0,10);
+  db=await useCap("db");
+  const u=await useCap("user");
+  try{ uid=u? await withTimeout(u.id()):null; }catch(e){ uid=null; }
+  if(db && uid){ COLL="data/users/"+uid+"/icf/kayitlar"; loadList(); }
+  else { $("capWarn").style.display="block"; $("saved").innerHTML='<p class="empty">Kayıt sistemi kullanılamıyor.</p>'; }
+  renderSummary();
+})();
+
+const CORESETS={"generic": ["b130", "b152", "b280", "d230", "d450", "d455", "d850"], "rehab": ["b130", "b134", "b152", "b280", "b455", "b620", "b640", "b710", "b730", "d230", "d240", "d410", "d415", "d420", "d450", "d455", "d465", "d470", "d510", "d520", "d530", "d540", "d550", "d570", "d640", "d660", "d710", "d770", "d850", "d920"], "otizm-kisa-ortak": ["b114", "b117", "b122", "b125", "b126", "b130", "b134", "b140", "b144", "b147", "b152", "b156", "b160", "b164", "b167", "b330", "b760", "b765", "d132", "d155", "d160", "d210", "d220", "d230", "d240", "d250", "d310", "d315", "d330", "d570", "d571", "d710", "d720", "d760", "d820", "d880", "d920", "e110", "e115", "e125", "e130", "e310", "e315", "e325", "e330", "e340", "e355", "e360", "e410", "e415", "e430", "e450", "e460", "e465", "e550", "e570", "e575", "e580", "e585", "e590"], "otizm-yetiskin-kisa": ["b114", "b117", "b122", "b125", "b126", "b130", "b134", "b140", "b144", "b147", "b152", "b156", "b160", "b164", "b167", "b330", "b760", "b765", "d132", "d155", "d160", "d166", "d175", "d177", "d210", "d220", "d230", "d240", "d250", "d310", "d315", "d330", "d350", "d360", "d470", "d570", "d571", "d640", "d710", "d720", "d740", "d750", "d760", "d820", "d825", "d845", "d860", "d870", "d880", "d910", "d920", "d940", "e110", "e115", "e125", "e130", "e310", "e315", "e320", "e325", "e330", "e340", "e355", "e360", "e410", "e415", "e430", "e450", "e460", "e465", "e525", "e535", "e550", "e560", "e570", "e575", "e580", "e585", "e590"], "artrit-akut-kisa": ["b110", "b117", "b126", "b130", "b134", "b140", "b147", "b152", "b215", "b280", "b410", "b415", "b420", "b429", "b430", "b435", "b440", "b445", "b450", "b455", "b710", "b715", "b730", "b735", "b740", "b760", "b780", "d220", "d230", "d410", "d420", "d430", "d440", "d445", "d450", "d455", "d510", "d520", "d530", "d540", "d550", "d560", "d845", "e110", "e115", "e120", "e310", "e315", "e320", "e340", "e355", "e360", "e410", "e575", "e580", "s220", "s710", "s720", "s730", "s740", "s750", "s760", "s770", "s810"], "cp-yetiskin-kisa": ["b117", "b130", "b134", "b164", "b280", "b710", "b730", "b735", "b760", "d155", "d177", "d230", "d310", "d360", "d420", "d450", "d530", "d550", "d760", "d770", "d845", "d910", "d920", "e115", "e120", "e150", "e310", "e340", "e355", "e570", "e580", "s730", "s750"], "as-kisa": ["b110", "b126", "b130", "b134", "b140", "b147", "b152", "b280", "b410", "b429", "b430", "b440", "b445", "b450", "b455", "b710", "b715", "b760", "b780", "d220", "d230", "d410", "d420", "d450", "d455", "d465", "d470", "d475", "d480", "d760", "d845", "d850", "d855", "d920", "d930", "d950", "e110", "s740", "s750", "s760", "s770"], "osteoporoz-kisa": ["b126", "b130", "b152", "b215", "b280", "b710", "b715", "b730", "b735", "b740", "b760", "d420", "d430", "d450", "d455", "d480", "d850", "d855", "d920", "d930", "d950", "e110", "e355", "e360", "e575", "e580", "s750", "s760"], "noroloji-akut-kisa": ["b110", "b114", "b130", "b134", "b140", "b144", "b147", "b156", "b160", "b164", "b167", "b172", "b176", "b210", "b215", "b235", "b240", "b265", "b270", "b280", "b410", "b415", "b420", "b429", "b430", "b435", "b440", "b445", "b450", "b455", "b510", "b515", "b520", "b525", "b535", "b710", "b715", "b760", "d360", "d410", "d415", "d420", "d450", "d455", "d465", "d470", "d475", "d510", "d520", "d530", "d540", "d550", "d560", "d760", "e120", "e310", "e315", "e465", "e550", "e565", "e570", "s110", "s120", "s710"], "noroloji-postakut-kisa": ["b110", "b117", "b126", "b130", "b134", "b140", "b144", "b147", "b152", "b156", "b160", "b164", "b167", "b172", "b176", "b210", "b410", "b415", "b420", "b450", "b455", "b510", "b520", "b530", "b535", "b540", "b550", "b555", "b610", "b620", "b630", "b730", "b735", "b740", "b760", "b765", "b770", "d115", "d145", "d155", "d163", "d170", "d175", "d177", "d410", "d420", "d430", "d440", "d450", "d455", "d460", "d465", "d470", "d475", "d510", "d520", "d530", "d540", "d550", "d560", "e110", "e115", "e120", "e125", "e355", "e360", "e415", "e550", "s410", "s730"], "kas-iskelet-akut-kisa": ["b110", "b126", "b130", "b134", "b147", "b152", "b410", "b415", "b420", "b429", "b430", "b440", "b445", "b450", "b455", "b515", "b520", "b525", "b535", "b610", "b620", "b630", "b710", "b715", "b730", "b735", "b740", "b760", "d240", "d410", "d415", "d420", "d450", "d455", "d510", "d520", "d530", "d550", "d560", "e110", "e355", "e360", "e420", "s410", "s710", "s730", "s740", "s760", "s810"], "kas-iskelet-postakut-kisa": ["b110", "b130", "b134", "b140", "b147", "b215", "b235", "b260", "b280", "b430", "b435", "b455", "b520", "b530", "b540", "b555", "b610", "b620", "b630", "b730", "b735", "b740", "b750", "b755", "b780", "d155", "d163", "d175", "d177", "d220", "d230", "d240", "d410", "d415", "d420", "d430", "d440", "d445", "d450", "d455", "d465", "d470", "d475", "d510", "d520", "d530", "d540", "d550", "d560", "e110", "e115", "e120", "e225", "e355", "e360", "e450"], "yayginn-agri-kisa": ["b110", "b114", "b117", "b126", "b130", "b134", "b140", "b147", "b152", "b167", "b176", "b215", "b280", "b410", "b429", "b430", "b440", "b445", "b450", "b455", "b730", "b735", "b740", "b760", "b765", "b770", "d163", "d175", "d177", "d220", "d230", "d240", "d420", "d430", "d450", "d455", "d480", "d610", "d620", "d630", "d640", "d650", "d660", "d760", "d770", "d850", "d855", "d920", "d930", "d950", "e310", "e315", "e340", "e355", "e360", "e410", "e565", "e570"], "otizm-kapsamli": ["b114", "b117", "b122", "b125", "b126", "b130", "b134", "b140", "b144", "b147", "b152", "b156", "b160", "b164", "b167", "b265", "b270", "b330", "b760", "b765", "d110", "d115", "d130", "d132", "d137", "d140", "d145", "d155", "d160", "d161", "d163", "d166", "d170", "d175", "d177", "d210", "d220", "d230", "d240", "d250", "d310", "d315", "d330", "d331", "d335", "d350", "d360", "d470", "d475", "d510", "d520", "d530", "d540", "d550", "d570", "d571", "d620", "d630", "d640", "d650", "d660", "d710", "d720", "d730", "d740", "d750", "d760", "d770", "d820", "d825", "d830", "d845", "d850", "d860", "d870", "d880", "d910", "d920", "d940", "e110", "e115", "e125", "e130", "e240", "e250", "e310", "e315", "e320", "e325", "e330", "e340", "e355", "e360", "e410", "e415", "e420", "e430", "e450", "e455", "e460", "e465", "e525", "e535", "e550", "e560", "e570", "e575", "e580", "e585", "e590", "s110"], "cp-yetiskin-kapsamli": ["b114", "b117", "b130", "b134", "b144", "b147", "b152", "b156", "b164", "b167", "b210", "b230", "b235", "b280", "b320", "b330", "b420", "b440", "b455", "b510", "b525", "b530", "b620", "b640", "b710", "b715", "b730", "b735", "b755", "b760", "b765", "b770", "b780", "d155", "d160", "d166", "d175", "d177", "d220", "d230", "d240", "d310", "d330", "d335", "d350", "d360", "d410", "d415", "d420", "d430", "d440", "d445", "d450", "d455", "d460", "d465", "d470", "d475", "d510", "d520", "d530", "d540", "d550", "d560", "d570", "d620", "d630", "d640", "d650", "d720", "d740", "d750", "d760", "d770", "d820", "d830", "d845", "d850", "d855", "d870", "d910", "d920", "d950", "e115", "e120", "e125", "e130", "e135", "e140", "e150", "e155", "e160", "e310", "e320", "e325", "e340", "e355", "e360", "e410", "e425", "e430", "e440", "e450", "e460", "e525", "e540", "e555", "e570", "e575", "e580", "e585", "e590", "s110", "s320", "s710", "s720", "s730", "s750", "s760", "s770"], "as-kapsamli": ["b110", "b126", "b130", "b134", "b140", "b147", "b152", "b156", "b210", "b280", "b410", "b429", "b430", "b440", "b445", "b450", "b455", "b640", "b660", "b670", "b710", "b715", "b730", "b735", "b740", "b760", "b765", "b770", "b780", "d220", "d230", "d240", "d410", "d415", "d420", "d430", "d450", "d455", "d465", "d470", "d475", "d480", "d510", "d520", "d530", "d540", "d570", "d610", "d620", "d630", "d640", "d650", "d660", "d760", "d770", "d845", "d850", "d855", "d870", "d910", "d920", "d930", "d950", "e110", "e115", "e120", "e135", "e150", "e225", "e340", "e540", "e565", "e570", "e575", "e580", "e590", "s220", "s430", "s720", "s740", "s750", "s760", "s770"], "ms-kapsamli": ["b114", "b126", "b134", "b140", "b144", "b152", "b156", "b164", "b210", "b235", "b260", "b265", "b270", "b280", "b310", "b320", "b330", "b445", "b455", "b525", "b620", "b640", "b710", "b730", "b735", "b740", "b750", "b760", "b770", "b780", "d110", "d155", "d160", "d163", "d166", "d170", "d175", "d177", "d210", "d220", "d230", "d240", "d330", "d350", "d360", "d410", "d415", "d420", "d430", "d440", "d445", "d450", "d455", "d460", "d465", "d470", "d475", "d510", "d520", "d530", "d540", "d550", "d560", "d570", "d620", "d630", "d640", "d650", "d660", "d710", "d720", "d750", "d760", "d770", "d825", "d830", "d845", "d850", "d860", "d870", "d910", "d920", "d930", "e115", "e120", "e125", "e135", "e150", "e155", "e165", "e310", "e315", "e320", "e325", "e330", "e340", "e355", "e360", "e410", "e415", "e420", "e425", "e430", "e440", "e450", "e460", "e515", "e525", "e540", "e550", "e555", "e570", "e575", "e580", "e585", "e590", "s110", "s120", "s610", "s730", "s750", "s760", "s810"], "osteoporoz-kapsamli": ["b110", "b126", "b130", "b134", "b140", "b147", "b152", "b215", "b280", "b410", "b429", "b430", "b440", "b445", "b450", "b455", "b540", "b545", "b555", "b710", "b715", "b730", "b735", "b740", "b750", "b755", "b760", "b765", "b770", "b780", "d410", "d415", "d420", "d430", "d440", "d445", "d450", "d455", "d465", "d470", "d475", "d480", "d510", "d520", "d530", "d540", "d550", "d560", "d610", "d620", "d630", "d640", "d650", "d660", "d710", "d770", "d850", "d855", "d859", "d910", "d920", "d930", "d950", "e110", "e115", "e120", "e135", "e150", "e155", "e225", "e240", "e310", "e315", "e320", "e325", "e340", "e355", "e360", "e410", "e420", "e430", "e440", "e450", "e455", "e460", "e535", "e540", "e565", "e570", "e575", "e580", "s430", "s720", "s730", "s740", "s750", "s760", "s770"], "tbi-kapsamli": ["b110", "b114", "b126", "b130", "b134", "b140", "b144", "b147", "b152", "b156", "b160", "b164", "b167", "b210", "b215", "b235", "b240", "b255", "b260", "b280", "b310", "b320", "b330", "b420", "b455", "b510", "b525", "b555", "b620", "b640", "b710", "b730", "b735", "b755", "b760", "b765", "b770", "d110", "d115", "d155", "d160", "d163", "d166", "d170", "d175", "d177", "d210", "d220", "d230", "d240", "d310", "d315", "d330", "d335", "d345", "d350", "d360", "d410", "d415", "d420", "d430", "d440", "d445", "d450", "d455", "d465", "d470", "d475", "d510", "d520", "d530", "d540", "d550", "d560", "d570", "d620", "d630", "d640", "d660", "d710", "d720", "d730", "d740", "d750", "d760", "d770", "d825", "d830", "d840", "d845", "d850", "d855", "d860", "d865", "d870", "d910", "d920", "d930", "e115", "e120", "e125", "e135", "e150", "e155", "e160", "e165", "e210", "e250", "e310", "e315", "e320", "e325", "e330", "e340", "e355", "e360", "e410", "e415", "e420", "e425", "e440", "e450", "e455", "e460", "e515", "e525", "e535", "e540", "e550", "e570", "e575", "e580", "e585", "e590", "s110", "s710"], "kas-iskelet-akut-kapsamli": ["b110", "b114", "b126", "b130", "b134", "b140", "b147", "b152", "b180", "b215", "b235", "b260", "b280", "b410", "b415", "b420", "b429", "b430", "b440", "b445", "b450", "b455", "b515", "b520", "b525", "b535", "b610", "b620", "b630", "b710", "b715", "b730", "b735", "b740", "b760", "b780", "b810", "b820", "b830", "d240", "d410", "d415", "d420", "d440", "d445", "d450", "d455", "d510", "d520", "d530", "d550", "d560", "d760", "e110", "e115", "e120", "e150", "e310", "e315", "e320", "e340", "e355", "e360", "e410", "e420", "e450", "e575", "e580", "s410", "s430", "s710", "s720", "s730", "s740", "s750", "s760", "s810"], "kas-iskelet-postakut-kapsamli": ["b110", "b126", "b130", "b134", "b140", "b147", "b152", "b215", "b235", "b260", "b265", "b270", "b280", "b410", "b415", "b420", "b429", "b430", "b435", "b440", "b445", "b450", "b455", "b515", "b520", "b525", "b530", "b535", "b540", "b555", "b610", "b620", "b630", "b710", "b715", "b730", "b735", "b740", "b750", "b755", "b760", "b765", "b770", "b780", "b810", "b820", "b830", "d155", "d163", "d175", "d177", "d220", "d230", "d240", "d310", "d410", "d415", "d420", "d430", "d440", "d445", "d450", "d455", "d460", "d465", "d470", "d475", "d510", "d520", "d530", "d540", "d550", "d560", "d570", "d760", "e110", "e115", "e120", "e125", "e150", "e225", "e310", "e315", "e320", "e340", "e355", "e360", "e410", "e420", "e430", "e440", "e450", "e555", "e570", "e575", "e580", "s710", "s720", "s730", "s740", "s750", "s760", "s810"], "noroloji-postakut-kapsamli": ["b110", "b114", "b117", "b126", "b130", "b134", "b140", "b144", "b147", "b152", "b156", "b160", "b164", "b167", "b172", "b176", "b180", "b210", "b215", "b229", "b230", "b235", "b240", "b249", "b250", "b260", "b265", "b270", "b279", "b280", "b310", "b320", "b330", "b340", "b410", "b415", "b420", "b429", "b430", "b435", "b440", "b445", "b450", "b455", "b510", "b515", "b520", "b525", "b530", "b535", "b540", "b545", "b550", "b555", "b610", "b620", "b630", "b710", "b715", "b730", "b735", "b740", "b750", "b755", "b760", "b765", "b770", "b780", "b810", "b820", "b830", "d110", "d115", "d120", "d130", "d135", "d140", "d145", "d155", "d160", "d163", "d166", "d170", "d175", "d177", "d310", "d315", "d330", "d335", "d350", "d360", "d410", "d415", "d420", "d430", "d440", "d445", "d450", "d455", "d460", "d465", "d470", "d475", "d510", "d520", "d530", "d540", "d550", "d560", "d760", "d930", "e110", "e115", "e120", "e125", "e310", "e315", "e320", "e340", "e355", "e360", "e410", "e415", "e420", "e450", "e465", "e550", "e565", "e570", "e575", "e580", "s110", "s120", "s130", "s410", "s430", "s530", "s710", "s720", "s730", "s750", "s810"], "artrit-akut-kapsamli": ["b110", "b117", "b126", "b130", "b134", "b140", "b147", "b152", "b215", "b280", "b410", "b415", "b420", "b429", "b430", "b435", "b440", "b445", "b450", "b455", "b710", "b715", "b720", "b730", "b735", "b740", "b760", "b765", "b770", "b780", "d220", "d230", "d240", "d410", "d415", "d420", "d430", "d435", "d440", "d445", "d450", "d455", "d460", "d465", "d470", "d475", "d510", "d520", "d530", "d540", "d550", "d560", "d610", "d620", "d630", "d640", "d650", "d660", "d770", "d825", "d840", "d845", "d850", "e110", "e115", "e120", "e125", "e135", "e150", "e155", "e225", "e245", "e310", "e315", "e320", "e340", "e355", "e360", "e410", "e420", "e440", "e450", "e565", "e570", "e575", "e580", "s220", "s230", "s420", "s430", "s710", "s720", "s730", "s740", "s750", "s760", "s770", "s810", "s830"], "yayginn-agri-kapsamli": ["b110", "b114", "b117", "b122", "b126", "b130", "b134", "b140", "b144", "b147", "b152", "b156", "b160", "b164", "b167", "b172", "b176", "b180", "b215", "b235", "b260", "b265", "b270", "b280", "b410", "b429", "b430", "b435", "b440", "b445", "b450", "b455", "b640", "b660", "b670", "b710", "b715", "b730", "b735", "b740", "b760", "b765", "b770", "b780", "d155", "d160", "d163", "d175", "d177", "d210", "d220", "d230", "d240", "d410", "d415", "d420", "d430", "d450", "d455", "d465", "d470", "d475", "d480", "d510", "d520", "d530", "d540", "d570", "d610", "d620", "d630", "d640", "d650", "d660", "d720", "d760", "d770", "d845", "d850", "d855", "d910", "d920", "d930", "d950", "e310", "e315", "e325", "e340", "e355", "e360", "e410", "e420", "e425", "e430", "e450", "e455", "e460", "e465", "e565", "e570", "e575", "e580", "e590", "s770"], "omurilik-uzun-donem": ["b126", "b130", "b134", "b152", "b260", "b265", "b270", "b280", "b420", "b440", "b445", "b455", "b525", "b530", "b550", "b610", "b620", "b640", "b660", "b670", "b710", "b715", "b720", "b730", "b735", "b740", "b750", "b760", "b770", "b780", "b810", "b820", "b830", "b840", "d155", "d230", "d240", "d345", "d360", "d410", "d415", "d420", "d430", "d445", "d455", "d465", "d470", "d475", "d510", "d520", "d530", "d540", "d550", "d560", "d570", "d610", "d620", "d630", "d640", "d650", "d660", "d720", "d750", "d760", "d770", "d810", "d820", "d825", "d830", "d840", "d845", "d850", "d870", "d910", "d920", "d940", "e110", "e115", "e120", "e125", "e130", "e135", "e140", "e150", "e155", "e160", "e165", "e310", "e315", "e320", "e325", "e330", "e340", "e355", "e360", "e410", "e415", "e420", "e425", "e440", "e450", "e455", "e460", "e465", "e510", "e515", "e525", "e530", "e535", "e540", "e550", "e555", "e570", "e575", "e580", "e585", "e590", "s120", "s430", "s610", "s720", "s760", "s810"]};
+const CORESET_TITLES={"generic": "ICF Generic Set", "rehab": "ICF Rehabilitation Set", "otizm-kisa-ortak": "Otizm spektrum bozukluğu — ortak (kısa)", "otizm-yetiskin-kisa": "Otizm — 17 yaş ve üzeri yetişkin (kısa)", "artrit-akut-kisa": "Akut artrit (kısa)", "cp-yetiskin-kisa": "Serebral palsi — yetişkin (kısa)", "as-kisa": "Ankilozan spondilit (kısa)", "osteoporoz-kisa": "Osteoporoz (kısa)", "noroloji-akut-kisa": "Nörolojik durumlar — akut bakım (kısa)", "noroloji-postakut-kisa": "Nörolojik durumlar — post-akut bakım (kısa)", "kas-iskelet-akut-kisa": "Kas-iskelet durumları — akut bakım (kısa)", "kas-iskelet-postakut-kisa": "Kas-iskelet durumları — post-akut bakım (kısa)", "yayginn-agri-kisa": "Kronik yaygın ağrı (kısa)", "otizm-kapsamli": "Otizm spektrum bozukluğu — kapsamlı", "cp-yetiskin-kapsamli": "Serebral palsi — yetişkin (kapsamlı)", "as-kapsamli": "Ankilozan spondilit (kapsamlı)", "ms-kapsamli": "Multiple skleroz (kapsamlı)", "osteoporoz-kapsamli": "Osteoporoz (kapsamlı)", "tbi-kapsamli": "Travmatik beyin hasarı (kapsamlı)", "kas-iskelet-akut-kapsamli": "Kas-iskelet durumları — akut bakım (kapsamlı)", "kas-iskelet-postakut-kapsamli": "Kas-iskelet durumları — post-akut bakım (kapsamlı)", "noroloji-postakut-kapsamli": "Nörolojik durumlar — post-akut bakım (kapsamlı)", "artrit-akut-kapsamli": "Akut artrit (kapsamlı)", "yayginn-agri-kapsamli": "Kronik yaygın ağrı (kapsamlı)", "omurilik-uzun-donem": "Omurilik yaralanması — uzun dönem"};
+$("coreSel").insertAdjacentHTML("beforeend",Object.keys(CORESETS).map(k=>`<option value="${k}">${esc(CORESET_TITLES[k])} (${CORESETS[k].length} kod)</option>`).join(""));
+$("coreAdd").onclick=()=>{ const k=$("coreSel").value; if(!k){ setStatus("Önce bir core set seçin."); return; } CORESETS[k].forEach(c=>{ const ex=rows.find(r=>r.code===c); if(ex) ex.on=true; else rows.push({code:c,name:NAME[c],cat:CATOF[c],q:"",q2:"",note:"",on:true,manual:true}); }); render(); setStatus(`${CORESETS[k].length} kod tabloya eklendi. Niteleyicileri girin.`); };
+$("suggest").onclick=suggest;
+$("clear").onclick=()=>{ rows=[]; applyExt({}); render(); setStatus("Tablo temizlendi."); };
+$("save").onclick=save;
+$("copy").onclick=copyText;
+$("search").oninput=renderCatalog;
+$("catalog").onclick=e=>{ const b=e.target.closest("[data-add]"); if(b) addCode(b.dataset.add); };
+$("rows").addEventListener("change",e=>{
+  const t=e.target; const i=+t.dataset.i; const f=t.dataset.f;
+  if(isNaN(i)||!rows[i]) return;
+  rows[i][f]= f==="on" ? t.checked : t.value;
+  renderSummary();
+});
+$("rows").addEventListener("input",e=>{
+  const t=e.target; if(t.dataset.f!=="note") return;
+  rows[+t.dataset.i].note=t.value;
+});
+$("saved").onclick=e=>{
+  const l=e.target.closest("[data-load]"), c=e.target.closest("[data-copy]"), d=e.target.closest("[data-del]");
+  if(l) loadRecord(window._recs[+l.dataset.load]);
+  if(c){ loadRecord(window._recs[+c.dataset.copy]); copyText(); }
+  if(d) delRecord(d.dataset.del);
+};
+renderExtras();
+renderCatalog();
+render();
+</script>
+</body>
+</html>
